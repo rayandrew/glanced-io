@@ -1,0 +1,9 @@
+workload,workers_per_gpu,run,nodes,duration_s,throughput_samples_per_s,bandwidth_MB_per_s,preprocess_mean_s,pread_mean_ms,fetch_wait_mean_ms,compute_mean_s,trace_lines,trace_gz_bytes
+"sfno-lg (DLIO proxy, 1/4 subset)",0,sfno-lg-dlio/opt/app/num-workers/0/v2/2025-11-07-12-25-28-91815-57Cm,16,5748.151,12.798,7213.304,2.741,2.83,3736.1,1.137,27236544,432531116
+"sfno-lg (DLIO proxy, 1/4 subset)",1,sfno-lg-dlio/opt/app/num-workers/1/v2/2025-11-07-12-30-15-550176-Wi49,16,4679.107,15.709,8939.32,2.883,2.93,2708.7,1.138,27236972,425236110
+"sfno-lg (DLIO proxy, 1/4 subset)",2,sfno-lg-dlio/opt/app/num-workers/2/v2/2025-11-07-12-46-16-361480-d5jq,16,2685.647,27.373,16262.186,3.069,3.38,937.5,1.14,27250214,428368090
+"sfno-lg (DLIO proxy, 1/4 subset)",4,sfno-lg-dlio/opt/app/num-workers/4/v2/2025-11-07-12-46-18-42881-GVtW,16,2020.33,36.341,24071.992,3.553,3.9,152.9,1.15,27263946,429271846
+"sfno-lg (DLIO proxy, 1/4 subset)",8,sfno-lg-dlio/opt/app/num-workers/8/v2/2025-11-07-12-46-18-42922-ZreV,16,1630.694,44.945,27139.861,3.79,3.89,69.5,1.157,27278448,431659961
+"sfno-lg (DLIO proxy, 1/4 subset)",16,sfno-lg-dlio/opt/app/num-workers/16/v2/2025-11-07-12-46-18-42791-UCdt,16,1657.262,44.234,28191.683,4.459,5.4,91.0,1.155,27282744,435204799
+"sfno-lg (DLIO proxy, 1/4 subset)",32,sfno-lg-dlio/opt/app/num-workers/32/v2/2025-11-07-13-00-02-2892920-BlsL,16,1645.347,44.543,33743.251,6.256,11.49,106.6,1.137,27290871,441953234
+"sfno-lg (DLIO proxy, 1/4 subset)",48,sfno-lg-dlio/opt/app/num-workers/48/v2/2025-11-07-13-17-56-2786542-IFMq,16,1756.17,41.729,36987.66,10.448,16.23,173.5,1.138,27299110,446245538

@@ -1,0 +1,38 @@
+description = "Stormer on 0.25 degree ERA5"
+size = "lg"
+nodes = 32
+
+[model]
+name = "stormer"
+hidden_size = 1024
+patch_size = 8
+depth = 24
+num_heads = 16
+mlp_ratio = 4.0
+
+[tuned]
+num_workers = 4
+prefetch_factor = 4
+
+[tuned_data]
+stripe_count = 2
+stripe_mib = 128
+
+[proxy]
+num_files = 58496
+
+[proxy.computation_time]
+type = "mixture"
+max_bound = 1.963683
+components = [
+  { weight = 0.646261, params = { type = "normal", mean = 1.595603, stdev = 0.102861 } },
+  { weight = 0.353739, params = { type = "lognormal", sigma = 0.257452, mean = 0.798955 } },
+]
+
+[proxy.preprocess_time]
+type = "mixture"
+max_bound = 1.263984
+components = [
+  { weight = 0.985357, params = { type = "weibull", shape = 14.984735, scale = 1.12491 } },
+  { weight = 0.014643, params = { type = "lognormal", sigma = 0.226277, mean = 0.491424 } },
+]

@@ -1,0 +1,9 @@
+[original]
+pipeline = "original"
+
+[optimized]
+pipeline = "optimized"
+
+# Each workload adds its own [tuned] settings.
+[tuned]
+pipeline = "optimized"

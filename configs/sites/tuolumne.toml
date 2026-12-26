@@ -1,0 +1,22 @@
+launcher = "flux run -N {nodes} -n {ranks} --exclusive -o fastload=on"
+ranks_per_node = 4
+data_ranks_per_node = 64
+data_root = "/p/lustre5/$USER/glanced-io/data"
+output_root = "/p/lustre5/$USER/glanced-io/runs"
+# These change the CPU binding when PyTorch loads.
+unset_env = ["OMP_PLACES", "OMP_PROC_BIND"]
+
+[env]
+MIOPEN_FIND_MODE = "FAST"
+MIOPEN_ENABLE_LOGGING = "0"
+MIOPEN_LOG_LEVEL = "3"
+MIOPEN_USER_DB_PATH = "/tmp/$USER/miopen-cache"
+MIOPEN_CUSTOM_CACHE_DIR = "/tmp/$USER/miopen-cache"
+MIOPEN_DEBUG_CONV_FFT = "0"
+NCCL_NET_GDR_LEVEL = "3"
+FI_CXI_ATS = "0"
+
+[train]
+device = "cuda"
+precision = "bf16"
+hostname_suffix = ".llnl.gov"

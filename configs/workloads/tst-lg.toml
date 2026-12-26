@@ -1,0 +1,42 @@
+description = "Small Stormer on 7 years of 0.25 degree ERA5"
+size = "lg"
+nodes = 2
+
+[model]
+name = "stormer"
+hidden_size = 64
+patch_size = 32
+depth = 6
+num_heads = 4
+mlp_ratio = 2.0
+
+[train]
+years = [1979, 1980, 1981, 1982, 1983, 1984, 1985]
+accumulate_grad_batches = 10
+
+[tuned]
+num_workers = 32
+prefetch_factor = 2
+
+[tuned_data]
+stripe_count = 1
+stripe_mib = 256
+
+[proxy]
+num_files = 10224
+
+[proxy.computation_time]
+type = "mixture"
+max_bound = 0.343299
+components = [
+  { weight = 0.052353, params = { type = "lognormal", sigma = 0.524183, mean = 0.86213 } },
+  { weight = 0.947647, params = { type = "lognormal", sigma = 0.371826, mean = -0.65465 } },
+]
+
+[proxy.preprocess_time]
+type = "mixture"
+max_bound = 1.237329
+components = [
+  { weight = 0.874183, params = { type = "lognormal", sigma = 0.046274, mean = 0.117708 } },
+  { weight = 0.125817, params = { type = "gamma", shape = 13.970065, scale = 0.179819 } },
+]

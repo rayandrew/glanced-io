@@ -1,0 +1,32 @@
+description = "SFNO on 5.625 degree ERA5"
+size = "sm"
+nodes = 1
+
+[model]
+name = "sfno"
+embed_dim = 128
+num_layers = 12
+scale_factor = 2
+
+[tuned]
+num_workers = 2
+prefetch_factor = 608
+
+[proxy]
+num_files = 58356
+
+[proxy.computation_time]
+type = "mixture"
+max_bound = 0.053235
+components = [
+  { weight = 0.988318, params = { type = "gamma", shape = 532.368801, scale = 0.000077 } },
+  { weight = 0.011682, params = { type = "weibull", shape = 0.461231, scale = 0.389023 } },
+]
+
+[proxy.preprocess_time]
+type = "mixture"
+max_bound = 0.001996
+components = [
+  { weight = 0.700142, params = { type = "weibull", shape = 9.583072, scale = 0.000744 } },
+  { weight = 0.299858, params = { type = "lognormal", sigma = 0.238111, mean = -6.734869 } },
+]

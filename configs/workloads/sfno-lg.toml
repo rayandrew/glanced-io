@@ -1,0 +1,37 @@
+description = "SFNO on 0.25 degree ERA5"
+size = "lg"
+nodes = 16
+
+[model]
+name = "sfno"
+embed_dim = 128
+num_layers = 12
+scale_factor = 2
+
+[tuned]
+layout = "single"
+num_workers = 8
+prefetch_factor = 2
+
+[tuned_data]
+stripe_count = 1
+stripe_mib = 128
+
+[proxy]
+num_files = 58496
+
+[proxy.computation_time]
+type = "mixture"
+max_bound = 2.229073
+components = [
+  { weight = 0.414338, params = { type = "lognormal", sigma = 0.055047, mean = -0.393502 } },
+  { weight = 0.585662, params = { type = "lognormal", sigma = 0.524492, mean = 0.506957 } },
+]
+
+[proxy.preprocess_time]
+type = "mixture"
+max_bound = 0.990098
+components = [
+  { weight = 0.964216, params = { type = "lognormal", sigma = 0.073646, mean = -0.088781 } },
+  { weight = 0.035784, params = { type = "weibull", shape = 2.44792, scale = 3.602272 } },
+]
