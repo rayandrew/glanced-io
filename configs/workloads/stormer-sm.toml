@@ -14,6 +14,13 @@ mlp_ratio = 4.0
 num_workers = 4
 prefetch_factor = 256
 
+[tune]
+num_files = 14592
+num_workers = [0, 1, 2, 4, 8, 16, 32, 48]
+prefetch_factor = [1, 8, 16, 32, 64, 128, 256]
+layout = ["single"]
+stripe = ["1x1024", "1x512", "1x256", "2x512", "4x256", "allx1024", "allx512", "allx256"]
+
 [proxy]
 num_files = 58360
 

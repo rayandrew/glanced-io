@@ -1,0 +1,13 @@
+# How each scheduler starts a job. A site picks one by name.
+# `avoid` is added when a sweep or a search needs nodes that have not read the data yet.
+
+[flux]
+command = "flux run -N {nodes} -n {ranks} --exclusive"
+avoid = "--requires=-host:{hosts}"
+
+[slurm]
+command = "srun -N {nodes} -n {ranks} --exclusive"
+avoid = "--exclude={hosts}"
+
+[mpirun]
+command = "mpirun -n {ranks}"

@@ -4,10 +4,11 @@ import os
 import shlex
 import subprocess
 import sys
+from collections.abc import Iterable
 from datetime import datetime
 from pathlib import Path
 
-from glanced_io.config import CONFIG_DIR, Run
+from glanced_io.config import CONFIG_DIR, Run, launchers
 
 
 def new_output_dir(run: Run, kind: str) -> Path:
@@ -23,12 +24,16 @@ def preload_library() -> Path | None:
     return None
 
 
+def warn(message: str) -> None:
+    print(f"warning: {message}", file=sys.stderr)
+
+
 def trace_env(enabled: bool) -> dict[str, str]:
     if not enabled:
         return {"DFTRACER_ENABLE": "0"}
     library = preload_library()
     if library is None:
-        print("warning: DFTracer is not installed here, so this run makes no traces", file=sys.stderr)
+        warn("DFTracer is not installed here, so this run makes no traces")
         return {"DFTRACER_ENABLE": "0"}
     return {
         "DFTRACER_ENABLE": "1",
@@ -38,15 +43,29 @@ def trace_env(enabled: bool) -> dict[str, str]:
 
 
 def command(
-    run: Run, module: str, arguments: list[str], *, traced: bool = False, ranks_per_node: int | None = None
+    run: Run,
+    module: str,
+    arguments: list[str],
+    *,
+    traced: bool = False,
+    ranks_per_node: int | None = None,
+    avoid: Iterable[str] = (),
 ) -> list[str]:
-    """Build the full command. ``env`` runs inside the launcher, so DFTracer sees only Python."""
+    """Build the full command. ``env`` runs inside the launcher, so DFTracer sees only Python.
+
+    ``avoid`` names nodes that the job must not get, for a scheduler that can choose nodes.
+    """
     site = run.site
+    launcher = launchers()[site.launcher]
+    hosts = ",".join(avoid)
+    avoid_option = launcher.get("avoid", "") if hosts else ""
     ranks = run.nodes * (ranks_per_node or site.ranks_per_node)
     settings = [f"{name}={value}" for name, value in (site.env | trace_env(traced)).items()]
     unset = [flag for name in site.unset_env for flag in ("-u", name)]
     return [
-        *shlex.split(site.launcher.format(nodes=run.nodes, ranks=ranks)),
+        *shlex.split(launcher["command"].format(nodes=run.nodes, ranks=ranks)),
+        *shlex.split(site.launcher_options),
+        *shlex.split(avoid_option.format(hosts=hosts)),
         *("env", *unset, *settings),
         # mpi4py stops all ranks when one fails. Without it, the others wait forever.
         *(sys.executable, "-m", "mpi4py", "-m", module, *arguments),

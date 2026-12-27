@@ -12,10 +12,14 @@ scale_factor = 2
 layout = "single"
 num_workers = 8
 prefetch_factor = 2
+stripe = "1x128"
 
-[tuned_data]
-stripe_count = 1
-stripe_mib = 128
+[tune]
+num_files = 14656
+num_workers = [0, 1, 2, 4, 8, 16, 32, 48]
+prefetch_factor = [1, 4, 8]
+layout = ["single"]
+stripe = ["1x256", "1x128", "1x64", "1x4", "2x128", "4x64", "allx256", "allx128", "allx64", "allx4"]
 
 [proxy]
 num_files = 58496
