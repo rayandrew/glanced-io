@@ -1,0 +1,11 @@
+sfno-lg/versions/v1/2025-11-17-17-11-03-4165227-QSOG/ 24m 32s ;24m 01s ;24m 53s ;23m 22s ;24m 18s ;
+sfno-lg/versions/v2/2025-10-22-21-31-29-892431-5xvr/ 15m 50s ;22m 26s ;23m 16s ;24m 46s ;23m 42s ;
+sfno-lg/versions/v2/2025-12-17-14-49-31-718903-XHKz/ 17m 51s ;20m 01s ;20m 11s ;20m 30s ;20m 04s ;
+sfno-lg/versions/v_max/2025-11-18-10-26-33-3995654-31A9/ 15m 53s ;18m 47s ;17m 43s ;19m 00s ;18m 25s ;
+sfno-lg/versions/v_opt/2025-11-17-23-11-23-2749117-Ki0H/ 14m 08s ;13m 10s ;13m 26s ;13m 04s ;13m 25s ;
+sfno-lg/versions/v_opt/2025-12-15-20-40-18-486524-7qCH/ 13m 27s ;13m 12s ;12m 52s ;12m 49s ;13m 03s ;
+stormer-lg/versions/v1/2025-11-17-16-54-40-2624293-Ja4T/ 15m 28s ;16m 05s ;15m 55s ;18m 49s ;15m 41s ;
+stormer-lg/versions/v2/2025-11-20-20-15-03-2433033-wr5Z/ 15m 49s ;14m 07s ;14m 04s ;15m 03s ;14m 03s ;
+stormer-lg/versions/v2/2025-12-17-14-49-57-1745750-43yz/ 15m 29s ;15m 03s ;14m 44s ;15m 09s ;15m 10s ;
+stormer-lg/versions/v_max/2025-11-24-00-54-58-3543450-1Ozb/ 24m 56s ;22m 08s ;22m 55s ;22m 05s ;22m 44s ;
+stormer-lg/versions/v_opt/2025-11-23-21-26-58-857178-aCyq/ 13m 55s ;12m 53s ;12m 23s ;12m 11s ;12m 13s ;
