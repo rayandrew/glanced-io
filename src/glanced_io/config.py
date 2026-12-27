@@ -3,7 +3,7 @@
 import json
 import os
 import tomllib
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
 from typing import Any, Literal, Self
@@ -47,6 +47,7 @@ class TrainConfig(JsonConfig):
 
     pipeline: Pipeline
     layout: Layout = "variables"
+    stripe: str | None = None
     num_workers: int = 8
     prefetch_factor: int = 2
 
@@ -85,8 +86,7 @@ class DataConfig(JsonConfig):
     seed: int
     max_files: int | None = None
     source: str | None = None
-    stripe_count: int | None = None
-    stripe_mib: int | None = None
+    stripe: str | None = None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -95,6 +95,7 @@ class Site(JsonConfig):
     ranks_per_node: int
     data_root: str
     output_root: str
+    launcher_options: str = ""
     data_ranks_per_node: int = 1
     max_nodes: int | None = None
     env: dict[str, str] = field(default_factory=dict)
@@ -113,16 +114,14 @@ class Run:
 
     @property
     def data_dir(self) -> Path:
-        source = f"{self.workload}-tuned" if self.has_own_data else "era5"
-        return Path(self.site.data_root) / f"{source}-{self.train['size']}"
-
-    @property
-    def has_own_data(self) -> bool:
-        return self.version == "tuned" and "tuned_data" in self.spec
-
-    @property
-    def stripes(self) -> dict[str, int]:
-        return self.spec["tuned_data"] if self.has_own_data else {}
+        layout = self.train.get("layout")
+        parts = [
+            "era5",
+            self.train["size"],
+            layout if layout != "variables" else None,
+            self.train.get("stripe"),
+        ]
+        return Path(self.site.data_root) / "-".join(filter(None, parts))
 
     def train_config(self, output_dir: Path) -> TrainConfig:
         return TrainConfig.from_dict(
@@ -136,13 +135,13 @@ class Run:
             data_dir=train.data_dir,
             output_dir=str(output_dir),
             layout=train.layout,
-            training_variables_only=self.has_own_data,
+            training_variables_only=train.stripe is not None,
             years=train.years,
             intervals=train.intervals,
             seed=train.seed,
             max_files=max_files,
             source=source,
-            **self.stripes,
+            stripe=train.stripe,
         )
 
 
@@ -152,6 +151,10 @@ def names(kind: str) -> list[str]:
 
 def versions() -> dict[str, dict[str, Any]]:
     return _read(CONFIG_DIR / "versions.toml")
+
+
+def launchers() -> dict[str, dict[str, str]]:
+    return _read(CONFIG_DIR / "launchers.toml")
 
 
 def load_workload(name: str) -> dict[str, Any]:
@@ -168,8 +171,8 @@ def load_run(
     spec = load_workload(workload)
     site = Site.from_dict(_expand(_load("sites", site_name)))
     known = versions()
-    if version not in known:
-        raise ConfigError(f"unknown version '{version}', expected one of: {', '.join(known)}")
+    _check("version", version, known)
+    _check("launcher", site.launcher, launchers())
     train = {
         "size": spec["size"],
         "model": spec["model"],
@@ -181,6 +184,11 @@ def load_run(
     }
     nodes = nodes or min(spec["nodes"], site.max_nodes or spec["nodes"])
     return Run(workload, version, nodes, site, spec, train)
+
+
+def _check(kind: str, name: str, known: Iterable[str]) -> None:
+    if name not in known:
+        raise ConfigError(f"unknown {kind} '{name}', expected one of: {', '.join(known)}")
 
 
 def _load(kind: str, name: str) -> dict[str, Any]:

@@ -1,4 +1,4 @@
-launcher = "mpirun -n {ranks}"
+launcher = "mpirun"
 ranks_per_node = 2
 data_ranks_per_node = 4
 max_nodes = 1

@@ -3,7 +3,7 @@ import numpy as np
 import pytest
 import torch
 
-from glanced_io.config import load_run
+from glanced_io.config import ConfigError, load_run
 from glanced_io.data import make
 from glanced_io.data.dataset import OptimizedDataset, OriginalDataset
 from glanced_io.data.era5 import GRIDS, TRAINING_VARIABLES
@@ -64,8 +64,14 @@ def test_only_lustre_folders_are_striped(tmp_path, monkeypatch, getname_status, 
     )
     lfs.chmod(0o755)
     monkeypatch.setenv("PATH", str(tmp_path), prepend=":")
-    make.create_train_dir(tmp_path / "data", stripe_count=2, stripe_mib=128)
+    make.create_train_dir(tmp_path / "data", stripe="2x128")
     assert ("setstripe -c 2 -S 128M" in (tmp_path / "calls").read_text()) == stripes
+
+
+def test_a_stripe_can_use_all_targets():
+    assert make.stripe_options("allx64") == ["-c", "-1", "-S", "64M"]
+    with pytest.raises(ConfigError, match="such as 2x128"):
+        make.stripe_options("128")
 
 
 def test_leap_years_have_four_more_files():

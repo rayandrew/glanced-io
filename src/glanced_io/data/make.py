@@ -1,5 +1,6 @@
 """Write a training dataset, from random numbers or from per-variable ERA5 files."""
 
+import re
 import shutil
 import subprocess
 import sys
@@ -41,16 +42,25 @@ def on_lustre(path: Path) -> bool:
     return subprocess.run(["lfs", "getname", str(path)], capture_output=True).returncode == 0
 
 
-def create_train_dir(data_dir: Path, stripe_count: int | None = None, stripe_mib: int | None = None) -> None:
+def stripe_options(stripe: str) -> list[str]:
+    """Turn ``COUNTxMIB``, such as ``2x128`` or ``allx64``, into options of ``lfs setstripe``."""
+    match = re.fullmatch(r"(all|\d+)x(\d+)", stripe)
+    if not match:
+        raise ConfigError(f"expected a stripe such as 2x128 or allx64, got '{stripe}'")
+    count, mib = match.groups()
+    return ["-c", "-1" if count == "all" else count, "-S", f"{mib}M"]
+
+
+def create_train_dir(data_dir: Path, stripe: str | None = None) -> None:
     """Make an empty ``train`` folder whose files get this Lustre striping."""
+    options = stripe_options(stripe) if stripe else None
     train_dir = data_dir / "train"
     if train_dir.exists() and any(train_dir.iterdir()):
         raise FileExistsError(f"{train_dir} already has files")
     train_dir.mkdir(parents=True, exist_ok=True)
-    if stripe_count:
+    if options:
         if on_lustre(train_dir):
-            stripes = ["-c", str(stripe_count), "-S", f"{stripe_mib}M"]
-            subprocess.run(["lfs", "setstripe", *stripes, str(train_dir)], check=True)
+            subprocess.run(["lfs", "setstripe", *options, str(train_dir)], check=True)
         else:
             log.log.warning("cannot set Lustre striping on %s", train_dir)
 
@@ -83,7 +93,7 @@ def write_random_statistics(config: DataConfig, target: Path) -> None:
 
 
 def prepare(config: DataConfig, target: Path) -> None:
-    create_train_dir(target, config.stripe_count, config.stripe_mib)
+    create_train_dir(target, config.stripe)
     if config.source:
         for path in Path(config.source).glob("*.np[yz]"):
             shutil.copy2(path, target)

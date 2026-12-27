@@ -12,6 +12,13 @@ scale_factor = 2
 num_workers = 2
 prefetch_factor = 608
 
+[tune]
+num_files = 7296
+num_workers = [0, 1, 2, 4, 8, 16, 32, 48]
+prefetch_factor = [1, 152, 304, 456, 608, 760, 912]
+layout = ["single"]
+stripe = ["1x1024", "1x512", "1x256", "2x512", "4x256", "allx1024", "allx512", "allx256"]
+
 [proxy]
 num_files = 58356
 

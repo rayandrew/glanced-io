@@ -25,7 +25,7 @@ def workload(
         else {"num_dset_per_record": record[0]}
     )
     num_files = num_files or proxy["num_files"]
-    data_dir = Path(run.site.data_root) / "proxy" / f"{run.data_dir.name}-{train.layout}-{num_files}"
+    data_dir = Path(run.site.data_root) / "proxy" / f"{run.data_dir.name}-{num_files}"
     return {
         "model": {"name": f"{run.workload}-{run.version}"},
         "framework": "pytorch",

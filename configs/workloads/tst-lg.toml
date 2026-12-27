@@ -17,10 +17,14 @@ accumulate_grad_batches = 10
 [tuned]
 num_workers = 32
 prefetch_factor = 2
+stripe = "1x256"
 
-[tuned_data]
-stripe_count = 1
-stripe_mib = 256
+[tune]
+num_files = 5112
+num_workers = [0, 1, 2, 4, 8, 16, 32, 48]
+prefetch_factor = [1, 3, 4]
+layout = ["single"]
+stripe = ["1x256", "1x128", "1x64", "1x4", "2x128", "4x64", "allx256", "allx128", "allx64", "allx4"]
 
 [proxy]
 num_files = 10224

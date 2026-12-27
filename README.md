@@ -41,10 +41,10 @@ uv run glanced-io run sfno-sm optimized --epochs 2 --max-steps 5 --set num_worke
 ```
 
 Each run prints its output folder, which holds the settings, the log, the epoch times and the traces.
-On Linux, to see what a run spent its time on, give that folder to `stats`:
+On Linux, to see what a run spent its time on, give that folder to `analyze`:
 
 ```bash
-uv run glanced-io stats runs/sfno-sm/train/optimized/<time>
+uv run glanced-io analyze runs/sfno-sm/train/optimized/<time>
 ```
 
 ## Workloads and versions
@@ -87,9 +87,47 @@ glanced-io sweep sfno-lg tuned num_workers 1 2 4 8 --num-files 14656 --proxy
 
 The results of the paper runs are in `results/paper`.
 
+## Tune a workload
+
+These steps need traces, so they run on Linux.
+
+```bash
+glanced-io fit runs/sfno-lg/train/optimized/<time>
+glanced-io subset sfno-lg optimized
+glanced-io tune sfno-lg optimized --num-files 14656
+glanced-io compare <baseline run> <other run>
+```
+
+1. `fit` turns the step times of a training run into the `[proxy]` settings of the workload file.
+2. `subset` halves the proxy data until its fidelity to the full data drops below 90%.
+3. `tune` tries all values of one setting, keeps the best and goes on with the next setting.
+   The values and their order are in `[tune]` of the workload file.
+   `tune` writes the proxy data for a new file layout itself and does not delete it.
+4. `compare` shows the throughput, the bandwidth and the fidelity of runs to a baseline.
+
+`--priority` sets how much throughput counts against bandwidth.
+The paper does not give its value.
+The default of 0.95 finds the paper's settings for `sfno-lg`, but not each one for the other workloads.
+
+A search that stopped goes on where it was when you start it again.
+Its results are in `tune.json` in the output folder of the workload.
+Delete that file to start from zero.
+
+### New nodes for each run
+
+Linux keeps files in memory after a run, so a second run on the same nodes looks too fast.
+`tune`, `subset` and `sweep` tell the scheduler to skip each node that touched the same data before.
+`nodes.jsonl` in the output folder keeps these nodes, and it learns them from the traces.
+Runs without traces and the `data` command are not in it.
+Use one output folder for all runs that share data, so they also share this list.
+Start them on a login node, where the scheduler can give new nodes to each run.
+In an allocation that is too small for this, the run stops with an error, or you can pass `--reuse-nodes`.
+`mpirun` cannot choose nodes, so there you get a warning.
+
 ## Change it
 
-- **Your machine:** copy `configs/sites/local.toml`, set the launcher and the folders and pass its name with `--site`.
+- **Your machine:** copy `configs/sites/local.toml`, set the folders and the launcher (`flux`, `slurm` or `mpirun`) and pass its name with `--site`.
+  Put the queue and the time limit in `launcher_options`.
 - **Your workload:** add a file to `configs/workloads`.
 - **One setting:** pass `--set name=value`. The names are the fields of `TrainConfig` in `src/glanced_io/config.py`.
 
